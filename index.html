@@ -40,7 +40,7 @@ const spectrum = {
 <div id="info"></div>
 <div class="row"><label>Размер <input id="size" type="range" min="10" max="56" value="24"></label><label>Табуляция <select id="tabs"><option>2</option><option selected>4</option><option>8</option></select></label></div></section></article>
 <section><div class="row"><h2>Палитра символов</h2><select id="filter" aria-label="Фильтр символов"><option>В тексте</option><option>Знаки и код</option><option>Буквы</option><option>Цифры</option><option>Пробельные</option></select></div><div id="key"></div><div id="legend"></div><div id="detail" role="status"></div></section>
-<footer><details><summary>Как читать карту?</summary><p>Размер прямоугольника соответствует видимым границам знака. Пробелы пустые, табуляция ведёт до следующей позиции отступа. Длинные строки можно прокручивать. В редакторе Tab вставляет табуляцию, Shift + Tab выводит фокус из поля.</p><p>Основой экранных градиентов стали <a href="https://www.pantone.com/articles/press-releases/pantone-unveils-color-of-the-year-2018-pantone-18-3838-ultra-violet">цвета года Pantone</a>. Для букв использованы Emerald, Turquoise и Serenity, для цифр Tangerine Tango и Mimosa, для знаков Honeysuckle, Radiant Orchid и Ultra Violet. Промежуточные оттенки рассчитаны для экрана.</p></details></footer></main>
+<footer><details><summary>Как читать карту?</summary><p>Размер прямоугольника соответствует видимым границам знака. Пробелы пустые, табуляция ведёт до следующей позиции отступа. Шаг строк равен высоте строчной "о". При пересечении выше оказывается знак с большим приоритетом. Для букв это номер в своём алфавите с учётом "ё" и без учёта регистра, для цифр их значение, для остальных знаков код Unicode. При равенстве сверху виден более поздний знак. Длинные строки можно прокручивать. В редакторе Tab вставляет табуляцию, Shift + Tab выводит фокус из поля.</p><p>Основой экранных градиентов стали <a href="https://www.pantone.com/articles/press-releases/pantone-unveils-color-of-the-year-2018-pantone-18-3838-ultra-violet">цвета года Pantone</a>. Для букв использованы синие оттенки от индиго до ледяного голубого, для цифр Tangerine Tango и Mimosa, для знаков Honeysuckle, Radiant Orchid и Ultra Violet. Промежуточные оттенки рассчитаны для экрана.</p></details></footer></main>
 <dialog id="modal"><form id="form"><h2>Импорт из Google Docs</h2><p>Вставьте ссылку на документ, доступный для чтения без входа в аккаунт. Для закрытого документа скопируйте текст в редактор.</p><input id="url" aria-label="Ссылка на Google Docs" type="url" placeholder="https://docs.google.com/document/d/…" required><div class="row"><button type="button" id="cancel">Отмена</button><button class="primary">Загрузить</button></div></form></dialog>
 <script>
 const $=id=>document.getElementById(id), input=$('input'), map=$('map'), ctx=map.getContext('2d'), sample=input.value;
@@ -49,7 +49,7 @@ const names={' ':'␣','\n':'↵','\t':'⇥','\r':'␍'};
 let chars=[],freq,show=false,version=0,colors=new Map();
 const alpha=Array.from('abcdefghijklmnopqrstuvwxyzабвгдеёжзийклмнопрстуфхцчшщъыьэюя');
 const groups=[alpha.concat(alpha.map(c=>c.toUpperCase())),Array.from('0123456789'),signs];
-const bands=[['009b77','45b5aa','91a8d0'],['dd4124','f0c05a'],['d94f70','b565a7','5f4b8b']];
+const bands=[['193d91','1754ff','399fff','b5e4ff','37dfff','007ab9','555aff','a9b8ff'],['dd4124','f0c05a'],['d94f70','b565a7','5f4b8b']];
 bands.forEach((b,i)=>{
  const label=document.createElement('span'),chip=document.createElement('em');
  chip.style.background='linear-gradient(90deg,#'+b.join(',#')+')';
@@ -68,7 +68,17 @@ function color(c){
  }).join('');
  colors.set(c,v);return v
 }
-function describe(c){return (names[c]||c)+'  U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')+' · Вхождений: '+(freq.get(c)||0)}
+function priority(c){
+ const k=alpha.indexOf(c.toLowerCase());
+ if(k>=0)return k<26?k+1:k-25;
+ if(group(c)===1){
+  let n=c.codePointAt(0),start=n;
+  while(start>0 && group(String.fromCodePoint(start-1))===1)start--;
+  return (n-start)%10
+ }
+ return c.codePointAt(0)
+}
+function describe(c){return (names[c]||c)+'  U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')+(group(c)<0?'':' · Слой: '+priority(c))+' · Вхождений: '+(freq.get(c)||0)}
 function legend(){
  const box=$('legend'),f=$('filter').selectedIndex;
  box.replaceChildren();$('detail').textContent='';
@@ -80,17 +90,25 @@ function legend(){
  if(list.length>1000)box.append('Показана первая тысяча уникальных символов.')
 }
 const view=$('viewport'),scene=$('scene');
-let W,H,line,font,rows;
+let W,H,line,font,rows,origin,above,below;
+function visible(x,y,w,h){
+ const items=[];
+ const first=Math.max(0,Math.ceil((y-origin-below)/line));
+ for(let r=first;r<rows.length && origin+r*line-above<y+h;r++){
+  for(const a of rows[r]){
+   if(a.x>=x+w)break;
+   const top=a.base-a.up;
+   if(a.x+a.w>x && top<y+h && top+a.h>y)items.push(a)
+  }
+ }
+ return items.sort((a,b)=>a.z-b.z||a.i-b.i)
+}
 function paint(p,x,y,w,h){
  p.fillStyle='#101117';p.fillRect(0,0,w,h);p.font=font;
- for(let r=Math.max(0,Math.floor((y-12)/line));r<rows.length && r*line<y+h;r++){
-  for(const a of rows[r]){
-   if(a.x>x+w)break;
-   if(a.x+a.w<x)continue;
-   p.fillStyle=color(a.c);
-   if(show)p.fillText(a.c,a.x+a.left-x,a.base-y);
-   else p.fillRect(a.x-x,a.base-a.up-y,a.w,a.h)
-  }
+ for(const a of visible(x,y,w,h)){
+  p.fillStyle=color(a.c);
+  if(show)p.fillText(a.c,a.x+a.left-x,a.base-y);
+  else p.fillRect(a.x-x,a.base-a.up-y,a.w,a.h)
  }
 }
 function render(){
@@ -105,7 +123,9 @@ function draw(){
  input.style.tabSize=tab;
  font='500 '+size+'px Arial, sans-serif';ctx.font=font;
  const space=Math.round(ctx.measureText(' ').width),stop=space*tab,metrics=new Map();
- line=Math.ceil(size*1.35);rows=[[]];W=24;let x=12;
+ const ref=ctx.measureText('о');
+ line=Math.max(1,Math.ceil(ref.actualBoundingBoxAscent)+Math.ceil(ref.actualBoundingBoxDescent));
+ above=Math.ceil(ref.actualBoundingBoxAscent);below=Math.ceil(ref.actualBoundingBoxDescent);rows=[[]];W=24;let x=12;
  chars.forEach((c,i)=>{
  if(c==='\n'){rows.push([]);x=12;return}
  if(c==='\t')x+=stop-(x-12)%stop;
@@ -113,14 +133,17 @@ function draw(){
  else {
  if(!metrics.has(c)){
  const m=ctx.measureText(c),left=Math.ceil(m.actualBoundingBoxLeft),up=Math.ceil(m.actualBoundingBoxAscent);
- metrics.set(c,{left,up,w:Math.max(1,left+Math.ceil(m.actualBoundingBoxRight)),h:Math.max(1,up+Math.ceil(m.actualBoundingBoxDescent))})
+ above=Math.max(above,up);below=Math.max(below,Math.ceil(m.actualBoundingBoxDescent));
+ metrics.set(c,{left,up,z:priority(c),w:Math.max(1,left+Math.ceil(m.actualBoundingBoxRight)),h:Math.max(1,up+Math.ceil(m.actualBoundingBoxDescent))})
  }
  const a=metrics.get(c);
- rows.at(-1).push({...a,c,i,x,base:12+(rows.length-1)*line+size});x+=a.w
+ rows.at(-1).push({...a,c,i,x,base:(rows.length-1)*line});x+=a.w
  }
  W=Math.max(W,x+12)
  });
- H=24+rows.length*line;
+ origin=12+above;
+ for(const row of rows)for(const item of row)item.base+=origin;
+ H=origin+(rows.length-1)*line+below+12;
  scene.style.width=W+'px';scene.style.height=H+'px';scene.style.minWidth='100%';scene.style.minHeight='100%';
  scene.hidden=!chars.length;
  $('empty').style.display=chars.length?'none':'block';$('save').disabled=!chars.length;
@@ -146,7 +169,7 @@ for(const id of ['letters','tiles'])$(id).onclick=()=>{show=id==='letters';$('le
 map.onpointerleave=summary;
 map.onpointermove=map.onclick=e=>{
  const x=e.offsetX+Math.round(view.scrollLeft),y=e.offsetY+Math.round(view.scrollTop);
- const a=rows[Math.floor((y-12)/line)]?.find(b=>x>=b.x&&x<b.x+b.w);
+ const a=visible(Math.floor(x),Math.floor(y),1,1).at(-1);
  if(a)$('info').textContent='№ '+(a.i+1)+' · '+describe(a.c);else summary()
 };
 $('save').onclick=()=>{
