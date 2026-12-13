@@ -27,25 +27,30 @@ h1{width:min(480px,55%);margin:0;height:86px}
 @keyframes blink{55%{opacity:0}}
 #empty{position:absolute;inset:0;pointer-events:none}#viewport:focus-within #empty{visibility:hidden}
 @media(max-width:600px){h1{height:78px;width:100%}header{gap:0}header .row{width:100%}}
+#notice{position:sticky;top:0;z-index:4;background:var(--paper);font-size:14px;color:var(--ink);margin-top:8px}#notice:empty{display:none}#copy{display:flex;gap:7px;align-items:center}#copy svg{flex:none}#format{max-width:100%}@media(max-width:600px){header .row{gap:5px}header button{padding:9px 10px}#copy svg{display:none}}
 </style>
-<header><h1 aria-label="text to color"><canvas id="title" aria-hidden="true"></canvas></h1><div class="row"><button id="theme" aria-label="Сменить тему"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></g><path id="moon" stroke-linejoin="round" d="M20.9 13.4A9 9 0 1 1 10.6 3.1a7.3 7.3 0 0 0 10.3 10.3Z"/></svg></button><button class="primary" id="save">скачать png</button></div></header>
-<main><article><section>
+<header><h1 aria-label="text to color"><canvas id="title" aria-hidden="true"></canvas></h1><div class="row"><button id="theme" aria-label="Сменить тему"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></g><path id="moon" stroke-linejoin="round" d="M20.9 13.4A9 9 0 1 1 10.6 3.1a7.3 7.3 0 0 0 10.3 10.3Z"/></svg></button><button id="copy" title="Скопировать всю мозаику для вставки в Google Docs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1"/></svg>копировать</button><button class="primary" id="save">скачать png</button></div></header>
+<main><div id="notice" role="status"></div><article><section>
 <div class="row"><h2>Исходный текст</h2><button id="demo">Пример</button></div>
 <div class="row" style="margin-top:16px"><button style="flex:1" id="openFile">↑　Файл</button><button style="flex:1" id="docs">↗　Google Docs</button></div>
-<input hidden type="file" id="file">
+<input hidden type="file" id="file"><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="picture">
+<button id="read" style="width:100%;margin-top:10px">Распознать мозаику</button>
 <textarea aria-label="Исходный текст" id="input" spellcheck="false" placeholder="Введите текст, вставьте код или перетащите файл сюда…"></textarea>
 <div class="row"><small id="count"></small><button id="clear">Очистить</button></div>
 <small id="source"></small><div role="status" id="msg"></div></section>
-<section><div class="row"><h2>Цветовая карта</h2></div>
+<section><div class="row"><h2>Цветовая карта</h2><select id="format" aria-label="Формат текста"><option value="auto">Авто</option><option value="md">Markdown</option><option value="tsv">Таблица · Tab</option><option value="csv">Таблица · CSV</option><option value="raw">Обычный текст</option></select></div>
 <div id="viewport"><div id="scene"><textarea id="typing" aria-label="Ввод в цветовую карту" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div id="caret"></div><canvas id="map" aria-label="Цветовая карта текста"></canvas></div><small id="empty" hidden>Нажмите здесь и начните печатать</small></div>
 <div id="info"></div>
-<div class="row"><label>Размер <input id="size" type="range" min="10" max="56" value="24"></label><label>Табуляция <select id="tabs"><option>2</option><option selected>4</option><option>8</option></select></label></div></section></article>
+<div class="row"><label>Размер <input id="size" type="range" min="10" max="56" value="24"></label><label>Табуляция <select id="tabs"><option>2</option><option selected>4</option><option>8</option></select></label></div><label style="display:block;margin-top:15px"><input type="checkbox" id="embed" autocomplete="off"> Встроить исходный текст в PNG для точного восстановления</label><small id="warning" hidden>Любой получатель файла сможет прочитать исходный текст. При копировании в буфер текст не встраивается.</small></section></article>
 <section><div class="row"><h2>Палитра символов</h2><select id="filter" aria-label="Фильтр символов"><option>В тексте</option><option>Знаки и код</option><option>Буквы</option><option>Цифры</option></select></div><div id="key"></div><div id="legend"></div><div id="detail" role="status"></div></section>
-<footer><details><summary>Как читать карту?</summary><p>Размер прямоугольника соответствует видимым границам знака. Пробелы остаются пустыми. Табуляция сдвигает начало следующего фрагмента до ближайшей отметки справа. Шаг между отметками равен ширине 2, 4 или 8 пробелов. Шаг строк равен высоте строчной "о". При пересечении сверху виден символ с большим внутренним идентификатором (ID). Наведите указатель на блок, чтобы узнать ID. Прописные и строчные буквы совпадают по цвету, но имеют разные ID. Длинные строки можно прокручивать. В цветовой карте можно печатать, как в текстовом поле. В редакторе Tab вставляет табуляцию, Shift + Tab выводит фокус из поля.</p><p>Основой экранных градиентов стали <a href="https://www.pantone.com/articles/press-releases/pantone-unveils-color-of-the-year-2018-pantone-18-3838-ultra-violet">цвета года Pantone</a>. Для букв использованы тёплые оттенки от оранжевого до травянисто-зелёного, для цифр приглушённые синие тона, для знаков Honeysuckle, Radiant Orchid и Ultra Violet. Промежуточные оттенки рассчитаны для экрана.</p></details></footer></main>
+<footer><details><summary>Как вернуть текст из изображения?</summary><p>Нажмите "Распознать мозаику", перетащите картинку или вставьте её в поле текста. Для точного восстановления при скачивании включите сохранение исходника в PNG. Встроенный текст доступен всем получателям. После пересохранения изображения он может исчезнуть.</p><p>Без исходника приложение оценивает буквы по цвету и размерам блоков текущей палитры. Лучше всего подходят оригинальные PNG с простым текстом. Пробелы, повторяющиеся буквы, регистр и перекрытия могут распознаваться с ошибками.</p></details><details><summary>Как работать с таблицами и Markdown?</summary><p>В режиме "Авто" вставьте диапазон ячеек из таблицы или текст в Markdown. Заголовки становятся крупнее, списки получают отступы, а ссылки отображаются по подписи. Внутри блоков кода сохраняются все символы. Чтобы увидеть знаки разметки, выберите "Обычный текст".</p><p>Для таблиц с запятыми или точками с запятой выберите CSV. Одна строка текста соответствует одной строке таблицы. Объединённые ячейки и переносы внутри ячеек не поддерживаются. Импорт из Google Docs может потерять структуру таблицы при экспорте в TXT. В этом случае скопируйте таблицу из документа и вставьте в редактор.</p><p>Нажмите "копировать", перейдите в Google Docs и вставьте изображение сочетанием Ctrl+V или ⌘V. Если браузер блокирует буфер обмена, скачайте PNG.</p></details><details><summary>Как читать карту?</summary><p>Размер прямоугольника соответствует видимым границам знака. Пробелы остаются пустыми. Табуляция сдвигает начало следующего фрагмента до ближайшей отметки справа. Шаг между отметками равен ширине 2, 4 или 8 пробелов. Шаг строк равен высоте строчной "о". При пересечении сверху виден символ с большим внутренним идентификатором (ID). Наведите указатель на блок, чтобы узнать ID. Прописные и строчные буквы совпадают по цвету, но имеют разные ID. Длинные строки можно прокручивать. В цветовой карте можно печатать, как в текстовом поле. В редакторе Tab вставляет табуляцию, Shift + Tab выводит фокус из поля.</p><p>Основой экранных градиентов стали <a href="https://www.pantone.com/articles/press-releases/pantone-unveils-color-of-the-year-2018-pantone-18-3838-ultra-violet">цвета года Pantone</a>. Для букв использованы тёплые оттенки от оранжевого до травянисто-зелёного, для цифр приглушённые синие тона, для знаков Honeysuckle, Radiant Orchid и Ultra Violet. Промежуточные оттенки рассчитаны для экрана.</p></details></footer></main>
+<dialog id="result"><h2>Текст из мозаики</h2><p id="quality"></p><textarea id="decoded" maxlength="200000" aria-label="Распознанный текст"></textarea><div class="row"><button id="dismiss">Отмена</button><button id="replace" class="primary">Заменить текст</button></div></dialog>
 <dialog id="modal"><form id="form"><h2>Импорт из Google Docs</h2><p>Вставьте ссылку на документ, доступный для чтения без входа в аккаунт. Для закрытого документа скопируйте текст в редактор.</p><input id="url" aria-label="Ссылка на Google Docs" type="url" placeholder="https://docs.google.com/document/d/…" required><div class="row"><button type="button" id="cancel">Отмена</button><button class="primary">Загрузить</button></div></form></dialog>
 <script>
 const $=id=>document.getElementById(id), input=$('input'), map=$('map'), ctx=map.getContext('2d'); 
 const samples=[
+ '# План на вечер\n\n| Время | Занятие |\n| :--- | ---: |\n| 18:00 | Чай |\n| 19:30 | **Книга** |\n| 22:00 | Ещё одна глава |\n\n> И так до рассвета.',
+
  'В семь утра город ещё был карандашным.\nПервый трамвай провёл по улице\nтонкую красную линию, и вслед за ним\nдворники принялись раскрашивать осень.',
  'Кот сел на клавиатуру и написал\nровно 43 буквы "ы".\nЯ убрал 42.\nРедактор попросил вернуть авторский стиль.',
  'Я попросил у маяка автограф.\nОн долго молчал, потом поставил\nна воде три золотые точки.\nЧерез минуту море их стёрло.',
@@ -129,6 +134,12 @@ function visible(x,y,w,h){
 }
 function paint(p,x,y,w,h){
  p.fillStyle=background();p.fillRect(0,0,w,h);p.font=font;
+ for(const d of decorations){
+ if(d.y+d.h<y||d.y>y+h)continue;
+ p.fillStyle=root.classList.contains('day')?'#405684':'#afc7ff';
+ p.globalAlpha=d.alpha;p.fillRect(d.x-x,d.y-y,d.w,d.h)
+ }
+ p.globalAlpha=1;
  for(const a of visible(x,y,w,h)){
   p.fillStyle=color(a.c);
   p.fillRect(a.x-x,a.base-a.up-y,a.w,a.h)
@@ -156,6 +167,86 @@ function measure(p,c){
 const typing=$('typing'),caret=$('caret'),root=document.documentElement;
 const background=()=>getComputedStyle(root).getPropertyValue('--paper').trim();
 let stops=[],offset=0;
+let decorations=[];
+function splitCells(s,sep){
+ const cuts=[];let quoted=false;
+ for(let k=0;k<s.length;k++){
+ if(sep==='|'&&s[k]==='\\'){k++;continue}
+ if((sep===','||sep===';')&&s[k]==='"'){quoted=!quoted;continue}
+ if(s[k]===sep&&!quoted)cuts.push(k)
+ }
+ const points=[-1,...cuts,s.length],cells=[];
+ for(let j=1;j<points.length;j++){
+ let a=points[j-1]+1,b=points[j];
+ if(sep==='|'&&(j===1||j===points.length-1)&&!s.slice(a,b).trim())continue;
+ if(sep==='|'){while(a<b&&s[a]===' ')a++;while(b>a&&s[b-1]===' ')b--}
+ if((sep===','||sep===';')&&s[a]==='"'&&s[b-1]==='"'&&b-a>=2){a++;b--}
+ cells.push({a,b})
+ }
+ return cells
+}
+function parseLines(text,mode){
+ const parts=text.split('\n').map(s=>({s,scale:1,indent:0}));
+ if(mode==='raw')return parts;
+ const md=mode==='auto'||mode==='md';
+ let fence='',sep=mode==='csv'?(splitCells(parts[0].s,';').length>splitCells(parts[0].s,',').length?';':','):'\t';
+ function table(i,end,delimiter,align){
+ const t={widths:[],align,lines:[]};
+ for(let r=i;r<end;r++){
+ const p=parts[r];
+ if(align&&r===i+1){p.skip=true;continue}
+ p.table=t;p.cells=splitCells(p.s,delimiter);p.head=!!align&&r===i;p.md=delimiter==='|';t.lines.push(p)
+ }
+ }
+ for(let i=0;i<parts.length;i++){
+ const p=parts[i],s=p.s;
+ if(md){
+ const mark=s.match(/^ {0,3}(\x60{3,}|~{3,})/);
+ if(fence){if(s.trim().startsWith(fence)){fence='';p.skip=true}else p.code=true;continue}
+ if(mark){fence=mark[1];p.skip=true;continue}
+ if(s.includes('|')&&parts[i+1]?.s.includes('|')){
+ const body=parts[i+1].s,align=splitCells(body,'|').map(c=>body.slice(c.a,c.b).trim());
+ if(align.length>=2&&align.every(v=>/^:?-+:?$/.test(v))&&splitCells(s,'|').length===align.length){
+ let end=i+2;while(end<parts.length&&parts[end].s.includes('|'))end++;
+ table(i,end,'|',align);i=end-1;continue
+ }
+ }
+ }
+ if(mode==='csv'||mode==='tsv'||(mode==='auto'&&s.includes('\t')&&s.split('\t')[0].trim())){
+ let end=i+1;
+ while(end<parts.length&&parts[end].s.includes(sep))end++;
+ if(mode!=='auto'||(end>i+1&&parts[i+1].s.split('\t')[0].trim())){
+ table(i,end,sep,null);i=end-1;continue
+ }
+ }
+ if(!md)continue;
+ p.md=true;
+ const m=s.match(/^( {0,3})(#{1,6}|>|[-*+]|\d+[.)])\s+/);
+ if(m){
+ p.from=m[0].length;
+ if(m[2][0]==='#')p.scale=1.85-.12*m[2].length;
+ else {p.indent=m[1].length+3;p.quote=m[2]==='>';p.bullet=!p.quote}
+ }
+ }
+ return parts
+}
+function markup(s,start,end,md){
+ const flags=new Uint8Array(end-start);
+ if(!md)return flags;
+ const str=s.slice(start,end);
+ for(const m of str.matchAll(/(\x60[^\x60]+\x60)|!?\[([^\]]+)\]\([^)]*\)|(\*\*|__|~~|\*|_)([^\s].*?)\3|\\([|*_~\x60])/g)){
+ const k=m.index,n=m[0].length;
+ if(m[1])flags[k]=flags[k+n-1]=1;
+ else if(m[2]){
+ const a=k+m[0].indexOf('[')+1;flags.fill(1,k,a);flags.fill(1,a+m[2].length,k+n)
+ }else if(m[3]){
+ if(m[3]==='_'&&/\p{L}/u.test(str[k-1]||''))continue;
+ const a=m[3].length;flags.fill(1,k,k+a);flags.fill(1,k+n-a,k+n);
+ flags.fill(a===2?2:3,k+a,k+n-a)
+ }else flags[k]=1
+ }
+ return flags
+}
 function draw(){
  const size=+$('size').value,tab=+$('tabs').value;
  input.style.tabSize=tab;
@@ -164,36 +255,101 @@ function draw(){
  const ref=ctx.measureText('о');
  line=Math.max(1,Math.ceil(ref.actualBoundingBoxAscent)+Math.ceil(ref.actualBoundingBoxDescent));
  above=Math.ceil(ref.actualBoundingBoxAscent);below=Math.ceil(ref.actualBoundingBoxDescent);rows=[[]];W=24;let x=12;
- stops=[];offset=0;
- chars.forEach((c,i)=>{
- stops.push({x,r:rows.length-1,offset});offset+=c.length;
- if(c==='\n'){rows.push([]);x=12;return}
- if(c==='\t')x+=stop-(x-12)%stop;
- else if(group(c)<0)x+=space;
- else {
- if(!metrics.has(c)){
- const m=measure(ctx,c);
- above=Math.max(above,m.up);below=Math.max(below,m.h-m.up);
- metrics.set(c,m)
+ stops=[];offset=0;decorations=[];
+ const lines=parseLines(input.value,$('format').value);
+ const pad=Math.max(4,space),step=Math.ceil(size*1.4/line),tables=new Set();
+ let r=0;
+ function shape(c,scale){
+ const key=scale+':'+c;
+ if(!metrics.has(key)){
+ ctx.font='500 '+Math.round(size*scale)+'px Arial, sans-serif';
+ const m=measure(ctx,c);above=Math.max(above,m.up);below=Math.max(below,m.h-m.up);metrics.set(key,m)
  }
- const a=metrics.get(c);
- rows.at(-1).push({...a,c,i,x,base:(rows.length-1)*line});x+=a.w
+ return metrics.get(key)
  }
- W=Math.max(W,x+12)
- });
- stops.push({x,r:rows.length-1,offset});
+ for(const p of lines){
+ if(p.skip)continue;
+ if(p.table)tables.add(p.table);
+ for(const [j,cell] of (p.cells||[{a:p.from||0,b:p.s.length}]).entries()){
+ cell.items=[];let width=0;
+ const flags=markup(p.s,cell.a,cell.b,p.md);
+ for(let k=cell.a;k<cell.b;){
+ const c=String.fromCodePoint(p.s.codePointAt(k)),flag=flags[k-cell.a];
+ if(flag!==1){
+ const scale=p.scale*(flag===2?1.18:flag===3?1.08:1);
+ const m=group(c)<0?null:shape(c,scale);
+ cell.items.push({k,c,m,dx:width});
+ width+=m?m.w:c==='\t'?stop-width%stop:space
+ }
+ k+=c.length
+ }
+ cell.width=width;
+ if(p.table)p.table.widths[j]=Math.max(p.table.widths[j]||space,width);
+ else p.single=cell
+ }
+ }
+ for(const t of tables){
+ t.x=[12];for(const w of t.widths)t.x.push(t.x.at(-1)+w+2*pad);
+ W=Math.max(W,t.x.at(-1)+13)
+ }
+ for(const [idx,p] of lines.entries()){
+ const t=p.table;
+ if(!p.skip){
+ if(t)r+=Math.ceil((step-1)/2);
+ else if(p.scale>1)r+=Math.ceil(size*(p.scale-1)/line);
+ while(rows.length<=r)rows.push([])
+ }
+ const row=Math.min(r,rows.length-1);
+ x=12+p.indent*space;
+ const base=row*line;
+ if(p.bullet||p.quote)decorations.push({x:x-2*space,y:base-line+(p.quote?0:line/3),w:p.quote?3:space,h:p.quote?line:space,alpha:.85});
+ if(p.code)decorations.push({x:6,y:base-line,w:3,h:line,alpha:.6});
+ if(t){
+ const y=base-Math.ceil((step-1)/2)*line-line;
+ if(p.head)decorations.push({x:12,y,w:t.x.at(-1)-12,h:step*line,alpha:.14});
+ decorations.push({x:12,y,w:t.x.at(-1)-12,h:1,alpha:.48});
+ if(t.lines.at(-1)===p){
+ const top=y-(t.lines.length-1)*step*line;
+ for(const edge of t.x)decorations.push({x:edge,y:top,w:1,h:y+step*line-top,alpha:.48});
+ decorations.push({x:12,y:y+step*line,w:t.x.at(-1)-11,h:1,alpha:.48})
+ }
+ }
+ let k=0;
+ function advance(to){
+ while(k<to){stops.push({x,r:row,offset});const n=p.s.codePointAt(k)>65535?2:1;k+=n;offset+=n}
+ }
+ if(!p.skip)for(const [j,cell] of (p.cells||[p.single]).entries()){
+ if(t){
+ const align=t.align?.[j]||'',extra=t.widths[j]-cell.width;
+ x=t.x[j]+pad+(align.endsWith(':')?align.startsWith(':')?Math.floor(extra/2):extra:0)
+ }
+ for(const item of cell.items){
+ advance(item.k);
+ const {m,c}=item;
+ if(m)rows[row].push({...m,c,i:stops.length,x,base});
+ advance(item.k+c.length);
+ x+=m?m.w:c==='\t'?stop-item.dx%stop:space
+ }
+ }
+ advance(p.s.length);
+ stops.push({x,r:row,offset});if(idx<lines.length-1)offset++;
+ W=Math.max(W,x+12);
+ if(!p.skip)r+=t?step-Math.ceil((step-1)/2):1
+ }
  origin=12+above;
  for(const row of rows)for(const item of row)item.base+=origin;
- H=origin+(rows.length-1)*line+below+12;
+ for(const d of decorations)d.y+=origin;
+ H=origin+Math.max(0,r-1)*line+below+12;
+ ctx.font=font;
  scene.style.width=W+'px';scene.style.height=H+'px';scene.style.minWidth='100%';scene.style.minHeight='100%';
  
- $('empty').style.display=chars.length?'none':'block';$('save').disabled=!chars.length;
+ $('empty').style.display=chars.length?'none':'block';$('copy').disabled=$('save').disabled=!chars.length;
  summary();render();place(false)
 }
-function summary(){$('info').textContent=chars.length?'Строк: '+rows.length+' · Уникальных знаков: '+freq.size:''}
+function summary(){$('info').textContent=chars.length?'Строк: '+input.value.split('\n').length+' · Уникальных знаков: '+freq.size:''}
 function update(){
  if(typing.value!==input.value)typing.value=input.value;
- version++;$('msg').replaceChildren();$('source').textContent='';
+ version++;$('notice').textContent='';$('msg').replaceChildren();$('source').textContent='';
  chars=Array.from(input.value);freq=new Map();
  for(const c of chars)freq.set(c,(freq.get(c)||0)+1);
  $('count').textContent='Символов: '+chars.length.toLocaleString('ru');
@@ -204,8 +360,8 @@ function setText(t,name=''){
  input.value=t;update();$('source').textContent=name;view.scrollTo(0,0)
 }
 typing.maxLength=input.maxLength=200000;input.oninput=update;
-$('demo').onclick=()=>setText(example());$('clear').onclick=()=>{setText('');input.focus()};
-$('tabs').onchange=draw;$('filter').onchange=legend;$('size').oninput=draw;
+$('demo').onclick=()=>{$('format').value='auto';setText(example())};$('clear').onclick=()=>{setText('');input.focus()};
+$('format').onchange=update;$('tabs').onchange=draw;$('filter').onchange=legend;$('size').oninput=draw;
 function place(scroll=true){
  if(document.activeElement!==typing||!stops.length)return;
  const end=typing.selectionDirection==='backward'?typing.selectionStart:typing.selectionEnd;
@@ -228,6 +384,20 @@ function edit(){
 typing.oninput=edit;typing.onfocus=()=>place(false);typing.onblur=render;
 typing.onselectionchange=()=>place();
 typing.onkeyup=()=>place();
+input.onpaste=typing.onpaste=e=>{
+ const file=e.clipboardData?.files[0];
+ if(file?.type.startsWith('image/')&&!e.clipboardData.getData('text/plain')){e.preventDefault();recognize(file);return}
+ const html=e.clipboardData?.getData('text/html');
+ if(!html||!/<table[ >]/i.test(html)||$('format').value==='raw')return;
+ const tpl=document.createElement('template');tpl.innerHTML=html;
+ const table=tpl.content.querySelector('table');
+ if(!table)return;
+ const t=Array.from(table.rows,row=>Array.from(row.cells,c=>c.textContent.trim().replace(/\s+/g,' ')).join('\t')).join('\n');
+ if(!t)return;
+ const field=e.target;e.preventDefault();
+ if(t.length+field.value.length-field.selectionEnd+field.selectionStart>200000){$('msg').textContent='Таблица слишком большая.';return}
+ $('format').value='auto';field.setRangeText(t,field.selectionStart,field.selectionEnd,'end');if(field===typing)edit();else update()
+};
 input.onkeydown=typing.onkeydown=e=>{
  const t=e.target;
  if(e.key==='Tab'&&!e.shiftKey){
@@ -246,7 +416,7 @@ view.onpointerdown=e=>{
  else{
  const r=Math.max(0,Math.min(rows.length-1,Math.floor((y-origin+line)/line)));
  let best=Infinity;
- for(const s of stops){if(s.r>r)break;if(s.r===r&&Math.abs(s.x-x)<best){best=Math.abs(s.x-x);pos=s.offset}}
+ for(const s of stops){const dist=Math.abs(s.r-r)*(W+view.clientWidth)+Math.abs(s.x-x);if(dist<best){best=dist;pos=s.offset}}
  }
  const start=e.shiftKey?typing.selectionStart:pos;
  typing.setSelectionRange(Math.min(start,pos),Math.max(start,pos),pos<start?'backward':'forward');
@@ -258,18 +428,151 @@ map.onpointermove=map.onclick=e=>{
  const a=visible(Math.floor(x),Math.floor(y),1,1).at(-1);
  if(a)$('info').textContent='№ '+(a.i+1)+' · '+describe(a.c);else summary()
 };
-$('save').onclick=()=>{
+function crc32(bytes){
+ let v=-1;
+ for(const b of bytes){v^=b;for(let i=0;i<8;i++)v=(v>>>1)^((v&1)?0xedb88320:0)}
+ return (v^-1)>>>0
+}
+async function attachSource(blob,text){
+ const raw=new Uint8Array(await blob.arrayBuffer());
+ const body=new TextEncoder().encode('iTXttext-to-color\0\0\0\0\0'+text);
+ const chunk=new Uint8Array(body.length+8),view=new DataView(chunk.buffer);
+ view.setUint32(0,body.length-4);chunk.set(body,4);view.setUint32(4+body.length,crc32(body));
+ return new Blob([raw.subarray(0,-12),chunk,raw.subarray(-12)],{type:'image/png'})
+}
+function extractSource(raw){
+ const v=new DataView(raw.buffer,raw.byteOffset,raw.length);
+ if(raw.length<20||v.getUint32(0)!==0x89504e47)return;
+ const prefix=new TextEncoder().encode('iTXttext-to-color\0\0\0\0\0');
+ for(let k=8;k+12<=raw.length;){
+ const len=v.getUint32(k),end=k+8+len;
+ if(end+4>raw.length)break;
+ if(len<810000&&prefix.every((n,i)=>raw[k+4+i]===n)&&crc32(raw.subarray(k+4,end))===v.getUint32(end)){
+ const s=new TextDecoder().decode(raw.subarray(k+4+prefix.length,end));
+ if(s.length<=200000&&!s.includes('\0'))return s
+ }
+ k=end+4
+ }
+}
+function readPixels(data,w,h){
+ const alphabet=[...alpha,...groups[1],...signs,...Array.from('«»—–…№“”')];
+ const pal=alphabet.map(c=>color(c).slice(1).match(/../g).map(x=>parseInt(x,16)));
+ const cache=new Map(),mask=new Uint8Array(w*h);
+ for(let i=0;i<mask.length;i++){
+ const k=4*i,r=data[k],g=data[k+1],b=data[k+2];
+ if(data[k+3]<150||Math.max(r,g,b)-Math.min(r,g,b)<24)continue;
+ const key=(r<<16)|(g<<8)|b;
+ let id=cache.get(key);
+ if(id===undefined){
+ let best=26*26;id=0;
+ for(let j=0;j<pal.length;j++){
+ const p=pal[j],dist=(r-p[0])**2+(g-p[1])**2+(b-p[2])**2;
+ if(dist<best){best=dist;id=j+1}
+ }
+ if(cache.size<120000)cache.set(key,id)
+ }
+ mask[i]=id
+ }
+ const stack=new Int32Array(w*h),boxes=[];
+ for(let i=0;i<mask.length;i++){
+ if(!mask[i])continue;
+ const id=mask[i];let count=1,area=0,x0=w,y0=h,x1=0,y1=0;stack[0]=i;mask[i]=0;
+ while(count){
+ const k=stack[--count],x=k%w,y=Math.floor(k/w);
+ area++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+ if(x&&mask[k-1]===id){stack[count++]=k-1;mask[k-1]=0}
+ if(x<w-1&&mask[k+1]===id){stack[count++]=k+1;mask[k+1]=0}
+ if(mask[k+w]===id){stack[count++]=k+w;mask[k+w]=0}
+ if(mask[k-w]===id){stack[count++]=k-w;mask[k-w]=0}
+ }
+ const bw=x1-x0+1,bh=y1-y0+1;
+ if(area>=4&&area>=bw*bh*.55)boxes.push({c:alphabet[id-1],x:x0,y:y0,w:bw,h:bh});
+ if(boxes.length>200000)throw Error()
+ }
+ if(!boxes.length)throw Error();
+ const med=a=>a.sort((a,b)=>a-b)[a.length>>1];
+ const ref=document.createElement('canvas').getContext('2d');
+ ref.font='500 100px Arial, sans-serif';
+ const metrics=new Map(alphabet.map(c=>[c,measure(ref,c)]));
+ const sizes=boxes.filter(a=>a.h>=3&&metrics.get(a.c).h>20).map(a=>100*a.h/metrics.get(a.c).h);
+ const size=Math.max(5,Math.min(300,Math.round(sizes.length?med(sizes):24)));
+ ref.font='500 '+size+'px Arial, sans-serif';
+ const step=measure(ref,'о').h,space=Math.max(1,Math.round(ref.measureText(' ').width));
+ const glyphs=new Map(alphabet.map(c=>[c,[c,c.toUpperCase()].map(s=>({...measure(ref,s),s}))]));
+ for(const a of boxes){
+ const opts=glyphs.get(a.c);
+ const score=m=>Math.abs(a.h-m.h)+Math.abs(a.w-m.w)*.45;
+ const m=score(opts[1])+1<score(opts[0])?opts[1]:opts[0];
+ a.base=a.y+m.up;a.text=m.s.repeat(Math.min(200,Math.max(1,Math.round(a.w/m.w))))
+ }
+ boxes.sort((a,b)=>a.base-b.base);
+ const lines=[];
+ for(const a of boxes){
+ let l=lines.at(-1);
+ if(!l||a.base-l.base>step*.55){l={base:a.base,items:[]};lines.push(l)}
+ l.items.push(a)
+ }
+ let result='',prev;
+ for(const l of lines){
+ if(prev!==undefined)result+='\n'.repeat(Math.max(1,Math.min(100,Math.round((l.base-prev)/step))));
+ let right;
+ for(const a of l.items.sort((a,b)=>a.x-b.x)){
+ if(right!==undefined)result+=' '.repeat(Math.max(0,Math.min(200,Math.round((a.x-right)/space))));
+ result+=a.text;right=a.x+a.w;
+ if(result.length>200000)throw Error()
+ }
+ prev=l.base
+ }
+ return result
+}
+async function recognize(file){
+ if(!file)return;
+ const token=++version;$('notice').textContent='Читаю мозаику…';
+ try{
+ if(file.size>32000000)throw Error();
+ let text=extractSource(new Uint8Array(await file.arrayBuffer()));
+ const exact=text!==undefined;
+ if(!exact){
+ const img=await createImageBitmap(file);
+ const scale=Math.min(1,Math.sqrt(8000000/(img.width*img.height)),15000/Math.max(img.width,img.height));
+ const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+ const p=cv.getContext('2d');p.drawImage(img,0,0,cv.width,cv.height);img.close();
+ text=readPixels(p.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height)
+ }
+ if(token!==version)return;
+ $('notice').textContent='';$('decoded').value=text;
+ $('quality').textContent=exact?'Прочитан встроенный в PNG исходный текст. Проверьте его перед заменой.':'Приблизительное чтение по цветам. Возможны ошибки в буквах, регистре, повторах и отступах. Разметка не восстанавливается.';
+ $('result').showModal()
+ }catch{if(token===version)$('notice').textContent='Не удалось распознать мозаику. Выберите PNG этой палитры без сжатия и масштабирования (до 32 МБ).'}
+}
+$('read').onclick=()=>$('picture').click();
+$('picture').onchange=e=>{recognize(e.target.files[0]);e.target.value=''};
+$('replace').onclick=()=>{$('format').value='auto';setText($('decoded').value);$('result').close()};
+$('dismiss').onclick=()=>$('result').close();
+$('embed').onchange=()=>{$('warning').hidden=!$('embed').checked};
+function imageBlob(){
  const out=document.createElement('canvas'),s=Math.min(1,15000/W,15000/H,Math.sqrt(24000000/(W*H)));
  out.width=Math.ceil(W*s);out.height=Math.ceil(H*s);
  const p=out.getContext('2d');p.scale(s,s);paint(p,0,0,W,H);
- out.toBlob(blob=>{if(!blob){$('msg').textContent='Не удалось сохранить PNG.';return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='text-to-color.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)})
+ return new Promise((resolve,reject)=>out.toBlob(blob=>blob?resolve(blob):reject(Error()),'image/png'))
+}
+$('save').onclick=async()=>{
+ try{const source=$('embed').checked?input.value:null;const png=await imageBlob();const a=document.createElement('a');a.href=URL.createObjectURL(source===null?png:await attachSource(png,source));a.download='text-to-color.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+ catch{$('notice').textContent='Не удалось сохранить изображение. Уменьшите размер мозаики.'}
+};
+$('copy').onclick=async()=>{
+ const msg=$('notice');msg.textContent='Копирование…';
+ try{
+ if(!navigator.clipboard?.write||!window.ClipboardItem)throw Error();
+ await navigator.clipboard.write([new ClipboardItem({'image/png':imageBlob()})]);
+ msg.textContent='Мозаика скопирована. Вставьте её в Google Docs с помощью Ctrl+V или ⌘V.'
+ }catch{msg.textContent='Нет доступа к буферу обмена. Разрешите копирование в браузере или скачайте PNG и вставьте его как изображение.'}
 };
 async function load(f){
- if(!f)return;const id=++version;
+ if(!f)return;if(/^image\//.test(f.type)||/\.(png|jpe?g|webp)$/i.test(f.name))return recognize(f);const id=++version;
  try{if(f.size>800000)throw Error();const buf=await f.arrayBuffer();let t;
  try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('windows-1251').decode(buf)}
- if(id===version)setText(t,f.name)
+ if(id===version){$('format').value=/\.csv$/i.test(f.name)?'csv':/\.tsv$/i.test(f.name)?'tsv':'auto';setText(t,f.name)}
  }catch{$('msg').textContent='Не удалось прочитать файл. Выберите текстовый файл до 800 КБ.'}
 }
 $('openFile').onclick=()=>$('file').click();$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
@@ -285,7 +588,7 @@ $('form').onsubmit=async e=>{
  try{
  const r=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(20000)});
  if(!r.ok||!r.headers.get('content-type')?.startsWith('text/plain'))throw Error();
- const t=await r.text();if(id===version)setText(t,'Google Docs')
+ const t=await r.text();if(id===version){$('format').value='auto';setText(t,'Google Docs')}
  }catch{
  if(id!==version)return;
  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Скачать TXT из Google Docs ↗';
