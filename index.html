@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Текст в цвет • Text to color</title>
+<title>text to color</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101117;color:#f6f5fc;font:15px/1.5 "Segoe UI",sans-serif}main,header{width:min(1180px,92%);margin:auto}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #30323c}b{font-size:21px;letter-spacing:-.6px}i{display:inline-block;width:29px;height:29px;background:conic-gradient(#ffae66 25%,#b391ff 0 50%,#69d4ff 0 75%,#77f0bd 0);border-radius:9px;vertical-align:-6px;margin-right:10px}small,p,label,#info{color:#a9acbd;font-size:14px}h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.045em;margin:36px 0 0;line-height:1.2}h1 span{background:linear-gradient(100deg,#88edcd,#87caff,#c89aff,#ffa576);background-clip:text;color:transparent}p{margin:9px 0 28px;font-size:16px}article{display:grid;grid-template-columns:36% 1fr;gap:18px}section{background:#1a1c25;border:1px solid #30323e;border-radius:20px;padding:22px;min-width:0}h2{font-size:19px;margin:0}button,select,input,textarea,a{font:inherit;color:inherit}button,select,a{background:#292c38;border:1px solid #393c49;padding:9px 14px;border-radius:10px;cursor:pointer;font-size:14px;text-decoration:none}button:hover,a:hover{border-color:#b79dfc}button:disabled{opacity:.4;cursor:default}.primary{background:#ccbbff;color:#201438;font-weight:650}.primary:hover{background:#dfd4ff}nav{background:#101117;border-radius:11px;padding:4px;gap:2px;flex-wrap:nowrap}nav button{background:none;border:0;color:#a9acbd;flex:1;white-space:nowrap;padding:7px 12px}nav .on{background:#373849;color:white}textarea,input[type=url],#viewport{width:100%;border:1px solid #353744;background:#101117;border-radius:12px;padding:14px}textarea{height:306px;resize:vertical;font:14px/1.65 Consolas,monospace;display:block;margin:16px 0;tab-size:4}#viewport{height:348px;overflow:auto;margin:16px 0 10px;scrollbar-color:#444659 transparent}canvas{display:block;width:100%;cursor:crosshair;image-rendering:pixelated}#info{min-height:25px;font:14px/1.6 Consolas,monospace}#legend{display:flex;gap:8px;flex-wrap:wrap;max-height:180px;overflow:auto;margin-top:18px}#legend button{font:16px monospace;padding:7px 11px;background:#13151d}em{display:inline-block;width:13px;height:13px;margin-right:9px;border-radius:4px;vertical-align:-1px}section+section{margin:0}main>section{margin:18px 0 36px}#msg{color:#ffb48f;margin-top:10px}dialog{width:min(440px,94%);background:#1e202b;color:white;border:1px solid #414351;border-radius:20px;padding:25px}dialog::backdrop{background:#05060bbd}input[type=url]{margin-bottom:16px}input[type=range]{accent-color:#cdbaff;width:100px;vertical-align:middle}#source{overflow-wrap:anywhere}#empty{text-align:center;padding-top:110px}summary{cursor:pointer}footer{padding-bottom:30px;color:#a9acbd}
 @media(max-width:900px){article{grid-template-columns:1fr}textarea{height:175px}section{padding:16px}header small{display:none}h1{margin-top:24px}}
@@ -10,7 +10,7 @@
 :root.day{color-scheme:light;--paper:#f5f7fc;--ink:#16213b}
 body{background:var(--paper);color:var(--ink)}
 header{padding:12px 0;border:none;margin-bottom:10px}
-h1{width:min(480px,55%);margin:0;height:110px}
+h1{width:min(480px,55%);margin:0;height:86px}
 #title{height:100%;position:static;cursor:default}
 #theme{display:grid;place-items:center;padding:10px;border-radius:50%}
 #moon,.day #sun{display:none}.day #moon{display:block}
@@ -28,32 +28,12 @@ h1{width:min(480px,55%);margin:0;height:110px}
 #empty{position:absolute;inset:0;pointer-events:none}#viewport:focus-within #empty{visibility:hidden}
 @media(max-width:600px){h1{height:78px;width:100%}header{gap:0}header .row{width:100%}}
 </style>
-<header><h1 aria-label="Текст в цвет / Text to color"><canvas id="title" aria-hidden="true"></canvas></h1><div class="row"><button id="theme" aria-label="Сменить тему"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></g><path id="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 0 0 20.8 14Z"/></svg></button><button class="primary" id="save">↓　Скачать PNG</button></div></header>
+<header><h1 aria-label="text to color"><canvas id="title" aria-hidden="true"></canvas></h1><div class="row"><button id="theme" aria-label="Сменить тему"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></g><path id="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 0 0 20.8 14Z"/></svg></button><button class="primary" id="save">↓　Скачать PNG</button></div></header>
 <main><article><section>
 <div class="row"><h2>Исходный текст</h2><button id="demo">Пример</button></div>
 <div class="row" style="margin-top:16px"><button style="flex:1" id="openFile">↑　Файл</button><button style="flex:1" id="docs">↗　Google Docs</button></div>
 <input hidden type="file" id="file">
-<textarea aria-label="Исходный текст" id="input" spellcheck="false" placeholder="Введите текст, вставьте код или перетащите файл сюда…">// Привет, мир! Hello, world!
-const colors = ["мята", "небо", "сирень"];
-
-function wave(x, y) {
-  const t = (x + y) / 12;
-  return Math.sin(t) * 0.5 + 0.5;
-}
-
-for (let i = 0; i < 100; i++) {
-  const n = wave(i, 42);
-  if (n >= 0.5 && n !== 1) {
-    console.log(colors[i % 3]);
-  }
-}
-
-// Привет, мир! ✨
-const spectrum = {
-  red:   [255, 92, 104],
-  green: [104, 224, 175],
-  blue:  [104, 164, 255]
-};</textarea>
+<textarea aria-label="Исходный текст" id="input" spellcheck="false" placeholder="Введите текст, вставьте код или перетащите файл сюда…"></textarea>
 <div class="row"><small id="count"></small><button id="clear">Очистить</button></div>
 <small id="source"></small><div role="status" id="msg"></div></section>
 <section><div class="row"><h2>Цветовая карта</h2></div>
@@ -61,10 +41,39 @@ const spectrum = {
 <div id="info"></div>
 <div class="row"><label>Размер <input id="size" type="range" min="10" max="56" value="24"></label><label>Табуляция <select id="tabs"><option>2</option><option selected>4</option><option>8</option></select></label></div></section></article>
 <section><div class="row"><h2>Палитра символов</h2><select id="filter" aria-label="Фильтр символов"><option>В тексте</option><option>Знаки и код</option><option>Буквы</option><option>Цифры</option></select></div><div id="key"></div><div id="legend"></div><div id="detail" role="status"></div></section>
-<footer><details><summary>Как читать карту?</summary><p>Размер прямоугольника соответствует видимым границам знака. Пробелы пустые, табуляция ведёт до следующей позиции отступа. Шаг строк равен высоте строчной "о". При пересечении выше оказывается знак с большим приоритетом. Для букв это номер в своём алфавите с учётом "ё" и без учёта регистра, для цифр их значение, для остальных знаков код Unicode. При равенстве сверху виден более поздний знак. Длинные строки можно прокручивать. В цветовой карте можно печатать, как в текстовом поле. В редакторе Tab вставляет табуляцию, Shift + Tab выводит фокус из поля.</p><p>Основой экранных градиентов стали <a href="https://www.pantone.com/articles/press-releases/pantone-unveils-color-of-the-year-2018-pantone-18-3838-ultra-violet">цвета года Pantone</a>. Для букв использованы синие оттенки от индиго до ледяного голубого, для цифр Tangerine Tango и Mimosa, для знаков Honeysuckle, Radiant Orchid и Ultra Violet. Промежуточные оттенки рассчитаны для экрана.</p></details></footer></main>
+<footer><details><summary>Как читать карту?</summary><p>Размер прямоугольника соответствует видимым границам знака. Пробелы пустые, табуляция ведёт до следующей позиции отступа. Шаг строк равен высоте строчной "о". При пересечении сверху виден символ с большим внутренним идентификатором (ID). Наведите указатель на блок, чтобы узнать ID. Прописные и строчные буквы совпадают по цвету, но имеют разные ID. Длинные строки можно прокручивать. В цветовой карте можно печатать, как в текстовом поле. В редакторе Tab вставляет табуляцию, Shift + Tab выводит фокус из поля.</p><p>Основой экранных градиентов стали <a href="https://www.pantone.com/articles/press-releases/pantone-unveils-color-of-the-year-2018-pantone-18-3838-ultra-violet">цвета года Pantone</a>. Для букв использованы синие оттенки от индиго до ледяного голубого, для цифр Tangerine Tango и Mimosa, для знаков Honeysuckle, Radiant Orchid и Ultra Violet. Промежуточные оттенки рассчитаны для экрана.</p></details></footer></main>
 <dialog id="modal"><form id="form"><h2>Импорт из Google Docs</h2><p>Вставьте ссылку на документ, доступный для чтения без входа в аккаунт. Для закрытого документа скопируйте текст в редактор.</p><input id="url" aria-label="Ссылка на Google Docs" type="url" placeholder="https://docs.google.com/document/d/…" required><div class="row"><button type="button" id="cancel">Отмена</button><button class="primary">Загрузить</button></div></form></dialog>
 <script>
-const $=id=>document.getElementById(id), input=$('input'), map=$('map'), ctx=map.getContext('2d'), sample=input.value;
+const $=id=>document.getElementById(id), input=$('input'), map=$('map'), ctx=map.getContext('2d'); 
+const samples=[
+ 'В семь утра город ещё был карандашным.\nПервый трамвай провёл по улице\nтонкую красную линию, и вслед за ним\nдворники принялись раскрашивать осень.',
+ 'Кот сел на клавиатуру и написал\nровно 43 буквы "ы".\nЯ убрал 42.\nРедактор попросил вернуть авторский стиль.',
+ 'Я попросил у маяка автограф.\nОн долго молчал, потом поставил\nна воде три золотые точки.\nЧерез минуту море их стёрло.',
+ 'Планы на выходные\n[х] Составить список дел\n[х] Красиво оформить список дел\n[ ] Делать дела\n[х] Перенести список на следующие выходные',
+ 'В лавке потерянных вещей\nмне вернули варежку, ключ от дачи\nи полчаса из детства.\nЯ сразу потратил их на лужи.',
+ 'git commit -m "последняя правка"\ngit commit -m "теперь точно последняя"\ngit commit -m "убрал слово последняя"',
+ 'На крыше старого кинотеатра\nсобрались воробьи.\nВнизу показывали немое кино.\nВоробьи взяли на себя озвучку.',
+ 'В 03:17 холодильник загудел.\nЯ пришёл на кухню.\nМы оба сделали вид,\nчто встреча случайная.',
+ 'Часы в прихожей отставали на 5 минут.\nПапа не разрешал их чинить.\nВ эти пять минут он всегда успевал\nпрочитать мне ещё одну страницу.',
+ 'The moon left a silver coin\non the windowsill.\nBy morning the rain had spent it\non a hundred tiny mirrors.',
+ 'Как понять, что пора спать?\nЕсли ты уже третий раз пробуешь\nраздвинуть пальцами мелкий шрифт\nна бумажной книге, то пора.',
+ 'Вчера я посадил в горшок запятую.\nУтром она пустила корни,\nк обеду дала два листочка,\nа к вечеру предложение всё ещё росло,',
+ 'while (coffee > 0) {\n    ideas++;\n    coffee--;\n}\n// Почему-то в конце рабочего дня\n// ideas = 0, а кружек на столе 7.',
+ 'У бабушки была особая примета.\nЕсли в доме пахнет пирогом,\nскоро придут гости.\nОкно она открывала сама.',
+ 'На вокзале объявили поезд в лето.\nИз всего багажа у меня были\nсиние ласты и мандарин.\nПроводник сказал, что этого хватит.',
+ 'My cat has two settings.\n1. Sleep on the keyboard.\n2. Wake up and press Enter.'
+];
+let bag=[],last=-1;
+try{last=Number(localStorage.getItem('lastExample')??-1)}catch{}
+function example(){
+ if(!bag.length)bag=samples.map((_,i)=>i);
+ let n=Math.floor(Math.random()*bag.length);
+ if(bag[n]===last)n=(n+1)%bag.length;
+ last=bag.splice(n,1)[0];
+ try{localStorage.setItem('lastExample',last)}catch{}
+ return samples[last]
+}
+input.value=example();
 const signs=Array.from({length:94},(_,i)=>String.fromCharCode(i+33)).filter(c=>!/[a-z0-9]/i.test(c));
 const names={' ':'␣','\n':'↵','\t':'⇥','\r':'␍'};
 let chars=[],freq,version=0,colors=new Map();
@@ -89,17 +98,11 @@ function color(c){
  }).join('');
  colors.set(c,v);return v
 }
-function priority(c){
- const k=alpha.indexOf(c.toLowerCase());
- if(k>=0)return k<26?k+1:k-25;
- if(group(c)===1){
-  let n=c.codePointAt(0),start=n;
-  while(start>0 && group(String.fromCodePoint(start-1))===1)start--;
-  return (n-start)%10
- }
- return c.codePointAt(0)
+// Odd multiplier permutes 21-bit integers without collisions.
+function symbolId(c){
+ return 1+((Math.imul(c.codePointAt(0),1296083)+7919)&0x1fffff)
 }
-function describe(c){return (names[c]||c)+'  U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')+(group(c)<0?'':' · Слой: '+priority(c))+' · Вхождений: '+(freq.get(c)||0)}
+function describe(c){return (names[c]||c)+'  U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')+(group(c)<0?'':' · ID: '+symbolId(c))+' · Вхождений: '+(freq.get(c)||0)}
 function legend(){
  const box=$('legend'),f=$('filter').selectedIndex;
  box.replaceChildren();$('detail').textContent='';
@@ -148,7 +151,7 @@ function render(){
 view.onscroll=render;
 function measure(p,c){
  const m=p.measureText(c),left=Math.ceil(m.actualBoundingBoxLeft),up=Math.ceil(m.actualBoundingBoxAscent);
- return {left,up,z:priority(c),w:Math.max(1,left+Math.ceil(m.actualBoundingBoxRight)),h:Math.max(1,up+Math.ceil(m.actualBoundingBoxDescent))}
+ return {left,up,z:symbolId(c),w:Math.max(1,left+Math.ceil(m.actualBoundingBoxRight)),h:Math.max(1,up+Math.ceil(m.actualBoundingBoxDescent))}
 }
 const typing=$('typing'),caret=$('caret'),root=document.documentElement;
 const background=()=>getComputedStyle(root).getPropertyValue('--paper').trim();
@@ -201,7 +204,7 @@ function setText(t,name=''){
  input.value=t;update();$('source').textContent=name;view.scrollTo(0,0)
 }
 typing.maxLength=input.maxLength=200000;input.oninput=update;
-$('demo').onclick=()=>setText(sample);$('clear').onclick=()=>{setText('');input.focus()};
+$('demo').onclick=()=>setText(example());$('clear').onclick=()=>{setText('');input.focus()};
 $('tabs').onchange=draw;$('filter').onchange=legend;$('size').oninput=draw;
 function place(scroll=true){
  if(document.activeElement!==typing||!stops.length)return;
@@ -290,23 +293,23 @@ $('form').onsubmit=async e=>{
  }
 };
 const title=$('title'),brush=title.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)');
-let hero=[],ink,tw,th;
+const word='text to color';
+let hero=[],ink,tw,th,base,size,advance;
 function setupTitle(){
  const scale=Math.max(1,devicePixelRatio);
  tw=title.clientWidth;th=title.clientHeight;
  title.width=Math.round(tw*scale);title.height=Math.round(th*scale);
  brush.scale(scale,scale);
  ink=getComputedStyle(root).getPropertyValue('--ink').trim();
- const size=Math.floor(Math.min(74,tw/6.6,th*.69));
- brush.font='500 '+size+'px Arial, sans-serif';
- hero=['Текст в цвет','Text to color'].map(word=>{
- let x=9,tx=9;
- const letters=Array.from(word,c=>{
- const m=measure(brush,c),width=brush.measureText(c).width;
- const item={...m,c,x,tx,tint:color(c)};
- x+=c===' '?Math.round(width):m.w;tx+=width;return item
- });
- return {letters,tx,base:Math.round((th+size*.65)/2)}
+ size=Math.floor(Math.min(48,(tw-26)/8.5,th*.59));
+ base=Math.round((th+size*.6)/2);
+ brush.font='600 '+size+'px Consolas, "Courier New", monospace';
+ advance=brush.measureText('x').width;
+ let x=8;
+ hero=Array.from(word,(c,i)=>{
+ const m=measure(brush,c);
+ const item={...m,c,x,tx:8+i*advance,tint:color(c)};
+ x+=c===' '?Math.round(advance):m.w;return item
  });
 }
 function setTheme(day){
@@ -318,42 +321,62 @@ function setTheme(day){
 $('theme').onclick=()=>setTheme(!root.classList.contains('day'));
 let day=false;try{day=localStorage.getItem('day')==='true'}catch{}
 root.classList.toggle('day',day);
-const clamp=n=>Math.max(0,Math.min(1,n));
-function animate(now){
- const t=motion.matches?1600:now%5100;
- const {letters,tx,base}=hero[motion.matches?0:Math.floor(now/5100)%2];
- brush.clearRect(0,0,tw,th);
- const fade=1-clamp((t-4590)/460),count=Math.min(letters.length,Math.floor(t/86)+1);
- for(let i=0;i<count;i++){
- const a=letters[i];if(a.c===' ')continue;
- const u=clamp((t-1930-i*75)/560),k=u*u*(3-2*u),pop=Math.sin(Math.PI*u);
- const x=a.tx+(a.x-a.tx)*k;
- brush.save();
- brush.translate(x,base-pop*th*.11);
- brush.fillStyle=ink;brush.globalAlpha=(1-k)*fade;
- brush.fillText(a.c,0,0);
- if(u>0){
- brush.globalAlpha=fade;
- brush.shadowBlur=pop*22;brush.shadowColor=a.tint;brush.fillStyle=a.tint;
- const height=a.h*(k+pop*.38);
- brush.fillRect(a.left*(1-k),-a.up+(a.h-height)/2,a.w,height);
- if(pop>0){
- brush.shadowBlur=0;brush.globalAlpha=fade*pop;
- for(let j=0;j<4;j++){
- const angle=i*7+j*1.63;
- const r=u*th*.49;
- brush.fillRect(a.w/2+Math.cos(angle)*r,-a.up+a.h/2+Math.sin(angle)*r,3,3)
- }
- }
- }
- brush.restore()
- }
- if(t<1900&&!motion.matches){
- brush.fillStyle='#678cff';brush.globalAlpha=t<1200||Math.floor(t/220)%2?1:0;
- brush.fillRect(count===letters.length?tx+2:letters[count].tx,base-th*.5,3,th*.55);brush.globalAlpha=1
- }
- requestAnimationFrame(animate)
+let start=0,next=0,noise=0,noiseEnd=0,frame=0,wake;
+const duration=2850;
+function launch(now){
+ start=now;next=now+duration+10000+Math.random()*20000;
+ noise=now+duration+3000+Math.random()*5000;noiseEnd=0
 }
-update();setTheme(day);new ResizeObserver(setupTitle).observe(title);requestAnimationFrame(animate);
+function animate(now){
+ clearTimeout(wake);
+ if(!start||now>=next)launch(now);
+ const t=motion.matches?duration:now-start;
+ if(now>=noise&&!motion.matches){
+  noiseEnd=now+180;noise=now+6000+Math.random()*8500
+ }
+ const glitch=!motion.matches&&(now<noiseEnd||(t>1210&&t<1360));
+ const mosaic=t<1670;
+ const count=mosaic?Math.max(0,Math.min(13,1+Math.floor(t/65),13-Math.floor(Math.max(0,t-1180)/35))):Math.min(13,Math.floor((t-1670)/73));
+ brush.clearRect(0,0,tw,th);
+ const drawLogo=(tint,dx)=>{
+  brush.save();brush.translate(dx,0);
+  for(let i=0;i<count;i++){
+   const a=hero[i];if(a.c===' ')continue;
+   brush.fillStyle=tint||(mosaic?a.tint:ink);
+   if(mosaic){
+    const age=t-i*65;
+    if(age<140){brush.shadowColor=a.tint;brush.shadowBlur=12*(1-age/140)}
+    brush.fillRect(a.x,base-a.up,a.w,a.h);
+    brush.shadowBlur=0
+   }else brush.fillText(a.c,a.tx,base)
+  }
+  brush.restore()
+ };
+ if(glitch){
+  drawLogo('#ff134d',-3);drawLogo('#016aff',3)
+ }
+ drawLogo(null,0);
+ if(glitch){
+  for(let j=0;j<5;j++){
+   brush.save();brush.beginPath();brush.rect(0,base-size*.8+Math.random()*size,tw,1+Math.random()*4);brush.clip();
+   drawLogo(j%2?'#ff1441':'#00caff',(Math.random()-.5)*16);brush.restore()
+  }
+ }
+ if(t<duration){
+  const a=hero[count-1];
+  brush.fillStyle='#4285ff';
+  brush.fillRect(mosaic&&a?a.x+(a.c===' '?advance:a.w)+2:8+advance*count,base-size*.77,3,size*.88)
+ }
+ frame=0;
+ if(motion.matches)return;
+ if(t<duration||glitch)frame=requestAnimationFrame(animate);
+ else wake=setTimeout(refresh,Math.max(1,Math.min(next,noise)-now))
+}
+function refresh(){if(!frame)frame=requestAnimationFrame(animate)}
+update();setTheme(day);
+new ResizeObserver(()=>{setupTitle();refresh()}).observe(title);
+$('theme').addEventListener('click',refresh);
+motion.addEventListener('change',refresh);
+refresh();
 new ResizeObserver(render).observe($('viewport').parentElement);
 </script></html>
